@@ -20,7 +20,7 @@ class Thing(ABC):
         Thing._next_thing_id += 1
 
 
-class Drawable(ABC, Thing):
+class Drawable(Thing, ABC):
     """An abstract base class for any Thing that can be drawn onto a camera"""
     @abstractmethod
     def render(self, camera: Camera) -> None:
