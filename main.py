@@ -7,7 +7,17 @@ Coordinate = tuple[Number, Number, Number]  # (x, y, z)
 
 
 class Thing(ABC):
-    """An abstract base class for things which exists in 3D space"""
+    """An abstract base class for things which exists in 3D space
+    The attribute `thing_id` is used to uniquely determine a Thing, and the same thing_id cannot be shared between
+    Things
+    """
+    thing_id: int
+
+    _next_thing_id: int = 0
+
+    def __init__(self) -> None:
+        self.thing_id = Thing._next_thing_id
+        Thing._next_thing_id += 1
 
 
 class Drawable(ABC, Thing):
@@ -21,13 +31,13 @@ class Drawable(ABC, Thing):
 
 
 class World:
-    """A class that stores a collection of things which exist in the same coordinate space. A thing may exist in
+    """A class that stores a collection of Things which exist in the same coordinate space. A Thing may exist in
     multiple worlds
     """
 
 
 class Camera:
-    """A class that allows for the rendering of things"""
+    """A class that allows for the rendering of Drawables"""
 
 
 class Point(Drawable):
