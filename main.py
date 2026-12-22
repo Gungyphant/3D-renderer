@@ -36,12 +36,15 @@ class World:
     """
     _things_in_world: dict[int, Thing]
 
-    def __init__(self, things_in_world: list[Thing]) -> None:
+    def __init__(self, things_in_world: list[Thing] | None = None) -> None:
         """
 
-        :param things_in_world: The Things in the World at its creation
+        :param things_in_world: The Things in the World at its creation. If None, the World begins empty
         """
-        self._things_in_world = {n.thing_id: n for n in things_in_world}
+        if things_in_world is None:
+            self._things_in_world = {}
+        else:
+            self._things_in_world = {n.thing_id: n for n in things_in_world}
 
     @property
     def things_in_world(self) -> list[Thing]:
