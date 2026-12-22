@@ -22,8 +22,11 @@ class Thing(ABC):
 
 class Drawable(Thing, ABC):
     """An abstract base class for any Thing that can be drawn onto a camera"""
+
     @abstractmethod
-    def render(self, camera: Camera) -> None:
+    def render(self,
+               camera: Camera
+               ) -> None:
         """Draw this onto a camera
 
         :param camera: The camera onto which to draw
@@ -36,7 +39,9 @@ class World:
     """
     _things_in_world: dict[int, Thing]
 
-    def __init__(self, things_in_world: list[Thing] | None = None) -> None:
+    def __init__(self,
+                 things_in_world: list[Thing] | None = None
+                 ) -> None:
         """
 
         :param things_in_world: The Things in the World at its creation. If None, the World begins empty
@@ -50,14 +55,18 @@ class World:
     def things_in_world(self) -> list[Thing]:
         return list(self._things_in_world.values())
 
-    def add(self, thing: Thing) -> None:
+    def add(self,
+            thing: Thing
+            ) -> None:
         """Add a Thing to the World
 
         :param thing: The Thing to add
         """
         self._things_in_world[thing.thing_id] = thing
 
-    def remove(self, thing_id: int) -> None:
+    def remove(self,
+               thing_id: int
+               ) -> None:
         """Remove a thing from the World
 
         :param thing_id: The id of the Thing to remove
