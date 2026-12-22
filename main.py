@@ -34,6 +34,32 @@ class World:
     """A class that stores a collection of Things which exist in the same coordinate space. A Thing may exist in
     multiple worlds
     """
+    _things_in_world: dict[int, Thing]
+
+    def __init__(self, things_in_world: list[Thing]) -> None:
+        """
+
+        :param things_in_world: The Things in the World at its creation
+        """
+        self._things_in_world = {n.thing_id: n for n in things_in_world}
+
+    @property
+    def things_in_world(self) -> list[Thing]:
+        return list(self._things_in_world.values())
+
+    def add(self, thing: Thing) -> None:
+        """Add a Thing to the World
+
+        :param thing: The Thing to add
+        """
+        self._things_in_world[thing.thing_id] = thing
+
+    def remove(self, thing_id: int) -> None:
+        """Remove a thing from the World
+
+        :param thing_id: The id of the Thing to remove
+        """
+        self._things_in_world.pop(thing_id)
 
 
 class Camera:
