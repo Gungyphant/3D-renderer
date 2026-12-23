@@ -47,6 +47,3 @@ class Vector3D:
 class PositionVector(Vector3D):
     def __str__(self) -> str:
         return f"({", ".join(map(str, self))})"
-
-
-print(Vector3D(1, 2, 3) + PositionVector(3, 4, 5))
