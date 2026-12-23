@@ -1,6 +1,6 @@
 import ctypes
 from abc import ABC, abstractmethod
-from functools import cache
+from functools import cache, cached_property
 
 import PIL.Image
 
@@ -140,10 +140,13 @@ class Camera:
 
         self.frame = PIL.Image.new("RGB", (self.width, self.height), "white")
 
-    @cache
-    @property
-    def plane(self) -> tuple[Number, Number, Number, Number]:
-        """The x-, y-, and z-coefficients of the plane, then the added constant"""
+    @cached_property
+    def plane_equation(self) -> tuple[Number, Number, Number, Number]:
+        """Get the terms of the cartesian equation of the plane of the camera frame
+
+        :return: The x-, y-, and z- coefficients of the plane's cartesian equation, then the constant term.
+                 If `a`, `b`, `c`, `d` are the return values, the plane's cartesian equation is `ax + by + cz + d = 0`
+        """
         return *self.camera_to_frame_vector, -(self.frame_centre * self.camera_to_frame_vector)
 
 
