@@ -2,6 +2,8 @@ import ctypes
 from abc import ABC, abstractmethod
 from functools import cache
 
+import PIL.Image
+
 from src.utils import Number
 from src.vectors import PositionVector, Vector3D as Vector
 
@@ -96,7 +98,7 @@ class Camera:
     yaw: Number
     roll: Number
 
-    depth: Number  # The distance between the camera and its view frame
+    frame: PIL.Image.Image
 
     def __init__(self,
                  position: PositionVector,
@@ -133,6 +135,8 @@ class Camera:
         self.pitch = pitch
         self.yaw = yaw
         self.roll = roll
+
+        self.frame = PIL.Image.new("RGB", (self.width, self.height), "white")
 
     @cache
     @property
