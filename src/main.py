@@ -1,6 +1,7 @@
 import ctypes
 from abc import ABC, abstractmethod
 from functools import cache, cached_property
+from math import tan
 
 import PIL.Image
 
@@ -93,9 +94,11 @@ class Camera:
     vertical_fov: Number  # deg
 
     frame_centre: PositionVector
+    camera_depth: Number
     camera_to_frame_vector: Vector
     camera_point: PositionVector
 
+    # TODO: currently these are ignored and the camera is treated as facing +x. These cases are marked with `TODO: rotation`
     pitch: Number
     yaw: Number
     roll: Number
@@ -123,6 +126,7 @@ class Camera:
         :param pitch: The pitch (rotation up and down) of the camera
         :param yaw: The yaw (rotation around) of the camera
         :param roll: The roll (rotation sideways) of the camera
+        :param camera_depth: The distance between the camera's 'sensor' and `position`
         """
         self.width = MONITOR_WIDTH if width is None else width
         self.height = MONITOR_HEIGHT if height is None else height
@@ -131,6 +135,7 @@ class Camera:
         self.vertical_fov = fov * (self.height / self.width)
 
         self.frame_centre = position
+        self.camera_depth = camera_depth
         self.camera_to_frame_vector = PositionVector(camera_depth, 0, 0)  # TODO: rotation
         self.camera_point = PositionVector(*(x - y for (x, y) in zip(self.frame_centre, self.camera_to_frame_vector)))
 
@@ -148,6 +153,24 @@ class Camera:
                  If `a`, `b`, `c`, `d` are the return values, the plane's cartesian equation is `ax + by + cz + d = 0`
         """
         return *self.camera_to_frame_vector, -(self.frame_centre * self.camera_to_frame_vector)
+
+    @cached_property
+    def plane_bounds(self) -> tuple[PositionVector, PositionVector, PositionVector, PositionVector]:
+        """Get the bounds of the plane of the camera's frame
+
+        :return: The top-left, top-right, bottom-right, and bottom-left corners of the plane
+        """
+        # TODO: rotation
+        half_width = self.camera_depth * tan(self.horizontal_fov)
+        half_height = self.camera_depth * tan(self.vertical_fov)
+
+        return (
+            self.frame_centre + Vector(0,  half_width,  half_height),
+            self.frame_centre + Vector(0, -half_width,  half_height),
+            self.frame_centre + Vector(0, -half_width, -half_height),
+            self.frame_centre + Vector(0,  half_width, -half_height)
+        )
+
 
 
 class Point(Drawable):
