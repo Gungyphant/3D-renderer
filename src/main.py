@@ -195,11 +195,38 @@ class Point(Drawable):
     def get_2d_pos(self,
                    camera: Camera
                    ) -> tuple[int, int]:
-        """Get the 2D coordinates of this Point when projected onto a camera's frame
+        """Get the 2D coordinates of this Point when projected onto a camera's frame. Note that, as in the pillow
+        system, (0, 0) is the top-left corner)
 
         :param camera: The camera whose frame this Point will be projected onto
         :return: The 2D coordinates, as an x-y tuple, of the projection of this Point onto
         """
+        top_left, top_right, bottom_right, bottom_left = camera.plane_bounds
+        # The camera's plane can be represented as the top-left corner plus a multiple of the
+        #  vector (top left -> top right) plus a multiple of the vector (top left -> bottom left).
+        # For all valid points, the coefficients are in [0, 1], so they can be multiplied by the width and height of the
+        #  camera
+        # The 3D point at which this point, P, is projected onto the plane can be found by finding where the vector qP
+        #  intersects the plane, where q is the position of the camera's 'sensor'
+
+        # Writing the line qP and the frame plane as vector equations gives 3 simultaneous equations; these can be
+        #  solved by matrix inversion to give equations in the form lambda = beta / alpha, mu = gamma / alpha, and
+        #  omega = delta / alpha, where mu and omega are the coefficients of the x' vector and y' vector respectively
+        a, b, c = camera.camera_point
+        D, E, F = self.position
+        g, h, v_3 = top_left
+        J, K, V_1 = top_right
+        M, N, V_2 = bottom_left
+
+        # https://www.wolframalpha.com/input?i2d=true&i=Power%5B%7B%7B-%5C%2840%29D-a%5C%2841%29%2C%5C%2840%29J-g%5C%2841%29%2C%5C%2840%29M-g%5C%2841%29%7D%2C%7B-%5C%2840%29E-b%5C%2841%29%2C%5C%2840%29K-h%5C%2841%29%2C%5C%2840%29N-h%5C%2841%29%7D%2C%7B-%5C%2840%29F-c%5C%2841%29%2C%5C%2840%29Subscript%5BV%2C1%5D-Subscript%5Bv%2C3%5D%5C%2841%29%2C%5C%2840%29Subscript%5BV%2C2%5D-Subscript%5Bv%2C3%5D%5C%2841%29%7D%7D%2C-1%5D*%7B%7Ba-g%7D%2C%7Bb-h%7D%2C%7Bc-Subscript%5Bv%2C3%5D%7D%7D&assumption=%7B%22C%22%2C+%22v%22%7D+-%3E+%7B%22Variable%22%2C+%22dflt%22%7D&assumption=%7B%22C%22%2C+%22V%22%7D+-%3E+%7B%22Variable%22%7D&assumption=%22UnitClash%22+-%3E+%7B%22V%22%2C+%7B%22Volts%22%2C+%22dflt%22%7D%7D
+        # alpha = V_1 * ((a - D) * (h - N) + b * (M - g) + E * (g - M)) + v_3 * (-(a - D) * (K - N) + b * (J - M) + E * (M - J)) - a * h * V_2 + a * K * V_2 + b * g * V_2 - b * J * V_2 + c * g * K - c * g * N - c * h * J + c * h * M + c * J * N - c * K * M + D * h * V_2 - D * K * V_2 - F * g * K + F * g * N
+
+        # Determined via determine Point.get_2d_pos_equations.py
+        alpha = (D*K*V_2 - D*K*v_3 - D*N*V_1 + D*N*v_3 + D*V_1*h - D*V_2*h - E*J*V_2 + E*J*v_3 + E*M*V_1 - E*M*v_3 - E*V_1*g + E*V_2*g + F*J*N - F*J*h - F*K*M + F*K*g + F*M*h - F*N*g - J*N*c + J*V_2*b - J*b*v_3 + J*c*h + K*M*c - K*V_2*a + K*a*v_3 - K*c*g - M*V_1*b + M*b*v_3 - M*c*h + N*V_1*a - N*a*v_3 + N*c*g - V_1*a*h + V_1*b*g + V_2*a*h - V_2*b*g)
+        mu =   (-(a - g)*(E*V_2 - E*v_3 - F*N + F*h + N*c - V_2*b + b*v_3 - c*h) + (b - h)*(D*V_2 - D*v_3 - F*M + F*g + M*c - V_2*a + a*v_3 - c*g) - (c - v_3)*(D*N - D*h - E*M + E*g + M*b - N*a + a*h - b*g))/alpha
+        omega = ((a - g)*(E*V_1 - E*v_3 - F*K + F*h + K*c - V_1*b + b*v_3 - c*h) - (b - h)*(D*V_1 - D*v_3 - F*J + F*g + J*c - V_1*a + a*v_3 - c*g) + (c - v_3)*(D*K - D*h - E*J + E*g + J*b - K*a + a*h - b*g))/alpha
+
+        return int(mu * camera.width), int(omega * camera.height)
 
     def render(self,
                camera: Camera
