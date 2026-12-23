@@ -7,6 +7,8 @@ import PIL.Image
 from src.utils import Number
 from src.vectors import PositionVector, Vector3D as Vector
 
+PillowColour = float | tuple[int, ...] | list[int]  # Valid for putpixel
+
 
 class Thing(ABC):
     """An abstract base class for things which exists in 3D space
@@ -147,6 +149,21 @@ class Camera:
 
 class Point(Drawable):
     """A class for a point in 3D space"""
+
+    position: PositionVector
+    colour: PillowColour
+
+    def __init__(self,
+                 position: PositionVector,
+                 colour: PillowColour) -> None:
+        """
+
+        :param position: The 3D position of the point
+        :param colour: The colour of the point
+        """
+        self.position = position
+        self.colour = colour
+        super().__init__()
 
 
 class Vertex(Drawable):
