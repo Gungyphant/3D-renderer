@@ -231,7 +231,11 @@ class Point(Drawable):
     def render(self,
                camera: Camera
                ) -> None:
-        camera.frame.putpixel(self.get_2d_pos(camera), self.colour)
+        try:
+            camera.frame.putpixel(self.get_2d_pos(camera), self.colour)
+        except IndexError:
+            # Offscreen; just ignore it
+            pass
 
 
 class Vertex(Drawable):
