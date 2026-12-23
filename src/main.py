@@ -1,9 +1,9 @@
 import ctypes
 from abc import ABC, abstractmethod
-from fractions import Fraction
+from functools import cache
 
-Number = int | float | Fraction
-Coordinate = tuple[Number, Number, Number]  # (x, y, z)
+from src.utils import Number
+from src.vectors import PositionVector, Vector3D as Vector
 
 
 class Thing(ABC):
@@ -82,12 +82,16 @@ MONITOR_HEIGHT = _user32.GetSystemMetrics(1)
 
 class Camera:
     """A class that allows for the rendering of Drawables"""
-    horizontal_fov: Number
-    vertical_fov: Number
     width: int
     height: int
 
-    position: Coordinate
+    horizontal_fov: Number  # deg
+    vertical_fov: Number  # deg
+
+    frame_centre: PositionVector
+    camera_to_frame_vector: Vector
+    camera_point: PositionVector
+
     pitch: Number
     yaw: Number
     roll: Number
@@ -95,19 +99,19 @@ class Camera:
     depth: Number  # The distance between the camera and its view frame
 
     def __init__(self,
-                 position: Coordinate,
+                 position: PositionVector,
                  fov: Number,
                  width: int | None = None,
                  height: int | None = None,
                  pitch: Number = 0,
                  yaw: Number = 0,
                  roll: Number = 0,
-                 camera_depth: Number = 1
-                 ) -> None:  # TODO: tune the default camera_depth
+                 camera_depth: Number = 1  # TODO: tune the default camera_depth
+                 ) -> None:
         """
 
-        :param position: The position of the camera's frame
-        :param fov: The (horizontal) FOV of the camera
+        :param position: The centre of the camera's frame
+        :param fov: The (horizontal) FOV of the camera, in degrees
         :param width: The width of the generated image, in pixels. If both `width` and `height` are None, they default
                       to the dimensions of the main monitor
         :param height: The height of the generated image, in pixels. If both `width` and `height` are None, they default
@@ -116,15 +120,25 @@ class Camera:
         :param yaw: The yaw (rotation around) of the camera
         :param roll: The roll (rotation sideways) of the camera
         """
-        self.horizontal_fov = fov
         self.width = MONITOR_WIDTH if width is None else width
         self.height = MONITOR_HEIGHT if height is None else height
+
+        self.horizontal_fov = fov
         self.vertical_fov = fov * (self.height / self.width)
 
-        self.position = position
+        self.frame_centre = position
+        self.camera_to_frame_vector = PositionVector(camera_depth, 0, 0)  # TODO: rotation
+        self.camera_point = PositionVector(*(x - y for (x, y) in zip(self.frame_centre, self.camera_to_frame_vector)))
+
         self.pitch = pitch
         self.yaw = yaw
         self.roll = roll
+
+    @cache
+    @property
+    def plane(self) -> tuple[Number, Number, Number, Number]:
+        """The x-, y-, and z-coefficients of the plane, then the added constant"""
+        return *self.camera_to_frame_vector, -(self.frame_centre * self.camera_to_frame_vector)
 
 
 class Point(Drawable):
