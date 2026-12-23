@@ -175,6 +175,11 @@ class Point(Drawable):
         :return: The 2D coordinates, as an x-y tuple, of the projection of this Point onto
         """
 
+    def render(self,
+               camera: Camera
+               ) -> None:
+        camera.frame.putpixel(self.get_2d_pos(camera), self.colour)
+
 
 class Vertex(Drawable):
     """A class for a vertex in 3D space"""
