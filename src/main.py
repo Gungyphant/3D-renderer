@@ -165,6 +165,16 @@ class Point(Drawable):
         self.colour = colour
         super().__init__()
 
+    @cache
+    def get_2d_pos(self,
+                   camera: Camera
+                   ) -> tuple[int, int]:
+        """Get the 2D coordinates of this Point when projected onto a camera's frame
+
+        :param camera: The camera whose frame this Point will be projected onto
+        :return: The 2D coordinates, as an x-y tuple, of the projection of this Point onto
+        """
+
 
 class Vertex(Drawable):
     """A class for a vertex in 3D space"""
