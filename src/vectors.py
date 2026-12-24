@@ -35,13 +35,16 @@ class Vector3D:
         yield self.k
 
     def __add__(self: T, other: Vector3D) -> T:
-        return type(self)(*(map(lambda x: x[0] + x[1], zip(self, other))))
+        return type(self)(self.i + other.i, self.j + other.j, self.k + other.k)
+        # return type(self)(*(map(lambda x: x[0] + x[1], zip(self, other))))
 
     def __sub__(self: T, other: Vector3D) -> T:
-        return type(self)(*(map(lambda x: x[0] - x[1], zip(self, other))))
+        return type(self)(self.i - other.i, self.j - other.j, self.k - other.k)
+        # return type(self)(*(map(lambda x: x[0] - x[1], zip(self, other))))
 
     def __mul__(self, other: Vector3D) -> Number:  # dot product
-        return sum(map(lambda x: x[0] * x[1], zip(self, other)))
+        return self.i * other.i + self.j * other.j + self.k * other.k
+        # return sum(map(lambda x: x[0] * x[1], zip(self, other)))
 
 
 class PositionVector(Vector3D):
