@@ -4,11 +4,12 @@ from functools import cache, cached_property
 from math import tan
 
 import PIL.Image
+import PIL.ImageDraw
 
 from src.utils import Number
 from src.vectors import PositionVector, Vector3D as Vector
 
-PillowColour = float | tuple[int, ...] | list[int]  # Valid for putpixel
+PillowColour = float | tuple[int, ...] | str  # Valid for ImageDraw.point
 
 
 class Thing(ABC):
@@ -103,8 +104,6 @@ class Camera:
     yaw: Number
     roll: Number
 
-    frame: PIL.Image.Image
-
     def __init__(self,
                  position: PositionVector,
                  fov: Number,
@@ -169,6 +168,9 @@ class Camera:
             self.frame_centre + Vector(0,  half_width, -half_height)
         )
 
+    image: PIL.Image.Image
+    draw: PIL.ImageDraw.ImageDraw
+
     def render(self,
                world: World
                ) -> PIL.Image.Image:
@@ -177,11 +179,12 @@ class Camera:
         :param world: The world to render
         :return: The rendered image
         """
-        self.frame = PIL.Image.new("RGB", (self.width, self.height), "white")
+        self.image = PIL.Image.new("RGB", (self.width, self.height), "white")
+        self.draw = PIL.ImageDraw.Draw(self.image)
         for thing in world.things_in_world:
             if isinstance(thing, Drawable):
                 thing.render(self)
-        return self.frame
+        return self.image
 
 
 class Point(Drawable):
@@ -258,11 +261,11 @@ class Point(Drawable):
     def render(self,
                camera: Camera
                ) -> None:
-        try:
-            camera.frame.putpixel(self.get_2d_pos(camera), self.colour)
-        except IndexError:
-            # Offscreen; just ignore it
-            pass
+        # try:
+        camera.draw.point(self.get_2d_pos(camera), fill=self.colour)
+        # except IndexError:
+        #     # Offscreen; just ignore it
+        #     pass
 
 
 class Vertex(Drawable):
