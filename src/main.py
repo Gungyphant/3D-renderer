@@ -143,8 +143,6 @@ class Camera:
         self.yaw = yaw
         self.roll = roll
 
-        self.frame = PIL.Image.new("RGB", (self.width, self.height), "white")
-
     @cached_property
     def plane_equation(self) -> tuple[Number, Number, Number, Number]:
         """Get the terms of the cartesian equation of the plane of the camera frame
@@ -171,6 +169,19 @@ class Camera:
             self.frame_centre + Vector(0,  half_width, -half_height)
         )
 
+    def render(self,
+               world: World
+               ) -> PIL.Image.Image:
+        """Render a world with this camera
+
+        :param world: The world to render
+        :return: The rendered image
+        """
+        self.frame = PIL.Image.new("RGB", (self.width, self.height), "white")
+        for thing in world.things_in_world:
+            if isinstance(thing, Drawable):
+                thing.render(self)
+        return self.frame
 
 
 class Point(Drawable):
@@ -268,9 +279,10 @@ class Shape(Drawable):
 
 if __name__ == "__main__":
     for _ in range(1000):
+        cam = Camera(PositionVector(0, 0, 0), 70, width=10, height=10)
         for y in range(-10, 10 + 1):
-            cam = Camera(PositionVector(0, 0, 0), 70, width=10, height=10)
             point = Point(PositionVector(3, y, 0), (0, 0, 0))
-            point.render(cam)
-            # cam.frame.show()
-            # input("Press enter to continue...")
+            world = World([point])
+            cam.render(world)
+            cam.frame.show()
+            input("Press enter to continue...")
