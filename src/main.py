@@ -194,14 +194,17 @@ class Point(Drawable):
     colour: PillowColour
 
     def __init__(self,
-                 position: PositionVector,
+                 position: PositionVector | tuple[Number, Number, Number],
                  colour: PillowColour) -> None:
         """
 
         :param position: The 3D position of the point
         :param colour: The colour of the point
         """
-        self.position = position
+        if isinstance(position, PositionVector):
+            self.position = position
+        else:
+            self.position = PositionVector(*position)
         self.colour = colour
         super().__init__()
 
