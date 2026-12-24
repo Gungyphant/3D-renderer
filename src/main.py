@@ -159,8 +159,8 @@ class Camera:
         :return: The top-left, top-right, bottom-right, and bottom-left corners of the plane
         """
         # TODO: rotation
-        half_width = self.camera_depth * tan(self.horizontal_fov)
-        half_height = self.camera_depth * tan(self.vertical_fov)
+        half_width = self.camera_depth * tan(self.horizontal_fov / 2)
+        half_height = self.camera_depth * tan(self.vertical_fov / 2)
 
         return (
             self.frame_centre + Vector(0,  half_width,  half_height),
