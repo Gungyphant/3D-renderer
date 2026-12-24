@@ -223,8 +223,24 @@ class Point(Drawable):
 
         # Determined via determine Point.get_2d_pos_equations.py
         alpha = (D*K*V_2 - D*K*v_3 - D*N*V_1 + D*N*v_3 + D*V_1*h - D*V_2*h - E*J*V_2 + E*J*v_3 + E*M*V_1 - E*M*v_3 - E*V_1*g + E*V_2*g + F*J*N - F*J*h - F*K*M + F*K*g + F*M*h - F*N*g - J*N*c + J*V_2*b - J*b*v_3 + J*c*h + K*M*c - K*V_2*a + K*a*v_3 - K*c*g - M*V_1*b + M*b*v_3 - M*c*h + N*V_1*a - N*a*v_3 + N*c*g - V_1*a*h + V_1*b*g + V_2*a*h - V_2*b*g)
-        mu =   (-(a - g)*(E*V_2 - E*v_3 - F*N + F*h + N*c - V_2*b + b*v_3 - c*h) + (b - h)*(D*V_2 - D*v_3 - F*M + F*g + M*c - V_2*a + a*v_3 - c*g) - (c - v_3)*(D*N - D*h - E*M + E*g + M*b - N*a + a*h - b*g))/alpha
-        omega = ((a - g)*(E*V_1 - E*v_3 - F*K + F*h + K*c - V_1*b + b*v_3 - c*h) - (b - h)*(D*V_1 - D*v_3 - F*J + F*g + J*c - V_1*a + a*v_3 - c*g) + (c - v_3)*(D*K - D*h - E*J + E*g + J*b - K*a + a*h - b*g))/alpha
+        # mu =   (-(a - g)*(E*V_2 - E*v_3 - F*N + F*h + N*c - V_2*b + b*v_3 - c*h) + (b - h)*(D*V_2 - D*v_3 - F*M + F*g + M*c - V_2*a + a*v_3 - c*g) - (c - v_3)*(D*N - D*h - E*M + E*g + M*b - N*a + a*h - b*g))/alpha
+        # omega = ((a - g)*(E*V_1 - E*v_3 - F*K + F*h + K*c - V_1*b + b*v_3 - c*h) - (b - h)*(D*V_1 - D*v_3 - F*J + F*g + J*c - V_1*a + a*v_3 - c*g) + (c - v_3)*(D*K - D*h - E*J + E*g + J*b - K*a + a*h - b*g))/alpha
+
+        # Simplified by https://www.desmos.com/calculator/rqnre9cbwr
+        a_minus_g_over_alpha = (a - g) / alpha
+        b_minus_h_over_alpha = (b - h) / alpha
+        c_minus_v_3_over_alpha = (c - v_3) / alpha
+
+        b_minus_E = b - E
+        F_minus_c = F - c
+        a_minus_D = a - D
+
+        part_one = a_minus_g_over_alpha * (v_3 * b_minus_E + h * F_minus_c)
+        part_two = b_minus_h_over_alpha * (v_3 * a_minus_D + g * F_minus_c)
+        part_three = c_minus_v_3_over_alpha * (h * a_minus_D - g * b_minus_E)
+
+        mu    = - part_one + a_minus_g_over_alpha * (V_2 * b_minus_E + N * F_minus_c) + part_two - b_minus_h_over_alpha * (V_2 * a_minus_D + M * F_minus_c) - part_three - c_minus_v_3_over_alpha * (-N * a_minus_D + M * b_minus_E)
+        omega =   part_one - a_minus_g_over_alpha * (V_1 * b_minus_E + K * F_minus_c) - part_two + b_minus_h_over_alpha * (V_1 * a_minus_D + J * F_minus_c) + part_three + c_minus_v_3_over_alpha * (-K * a_minus_D + J * b_minus_E)
 
         return int(mu * camera.width), int(omega * camera.height)
 
@@ -248,3 +264,13 @@ class Face(Drawable):
 
 class Shape(Drawable):
     """A class for a shape in 3D space"""
+
+
+if __name__ == "__main__":
+    for _ in range(1000):
+        for y in range(-10, 10 + 1):
+            cam = Camera(PositionVector(0, 0, 0), 70, width=10, height=10)
+            point = Point(PositionVector(3, y, 0), (0, 0, 0))
+            point.render(cam)
+            # cam.frame.show()
+            # input("Press enter to continue...")

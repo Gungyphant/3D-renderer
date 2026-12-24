@@ -21,3 +21,5 @@ mu_equation = simplify(factor(expression.row(1)))
 omega_equation = simplify(factor(expression.row(2)))
 
 print(mu_equation, omega_equation, sep="\n")
+
+print(latex(mu_equation), latex(omega_equation), sep="\n")
