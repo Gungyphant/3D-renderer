@@ -2,6 +2,7 @@ import ctypes
 from abc import ABC, abstractmethod
 from functools import cache, cached_property
 from math import tan
+from typing import Sequence
 
 import PIL.Image
 import PIL.ImageDraw
@@ -46,7 +47,7 @@ class World:
     _things_in_world: dict[int, Thing]
 
     def __init__(self,
-                 things_in_world: list[Thing] | None = None
+                 things_in_world: Sequence[Thing] | None = None
                  ) -> None:
         """
 
