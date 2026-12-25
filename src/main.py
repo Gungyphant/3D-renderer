@@ -240,25 +240,51 @@ class Point(Drawable):
         # alpha = V_1 * ((a - D) * (h - N) + b * (M - g) + E * (g - M)) + v_3 * (-(a - D) * (K - N) + b * (J - M) + E * (M - J)) - a * h * V_2 + a * K * V_2 + b * g * V_2 - b * J * V_2 + c * g * K - c * g * N - c * h * J + c * h * M + c * J * N - c * K * M + D * h * V_2 - D * K * V_2 - F * g * K + F * g * N
 
         # Determined via determine Point.get_2d_pos_equations.py
-        alpha = (D*K*V_2 - D*K*v_3 - D*N*V_1 + D*N*v_3 + D*V_1*h - D*V_2*h - E*J*V_2 + E*J*v_3 + E*M*V_1 - E*M*v_3 - E*V_1*g + E*V_2*g + F*J*N - F*J*h - F*K*M + F*K*g + F*M*h - F*N*g - J*N*c + J*V_2*b - J*b*v_3 + J*c*h + K*M*c - K*V_2*a + K*a*v_3 - K*c*g - M*V_1*b + M*b*v_3 - M*c*h + N*V_1*a - N*a*v_3 + N*c*g - V_1*a*h + V_1*b*g + V_2*a*h - V_2*b*g)
+
+        # alpha = D*K*V_2 - D*K*v_3 - D*N*V_1 + D*N*v_3 + D*V_1*h - D*V_2*h - E*J*V_2 + E*J*v_3 + E*M*V_1 - E*M*v_3 - E*V_1*g + E*V_2*g + F*J*N - F*J*h - F*K*M + F*K*g + F*M*h - F*N*g - J*N*c + J*V_2*b - J*b*v_3 + J*c*h + K*M*c - K*V_2*a + K*a*v_3 - K*c*g - M*V_1*b + M*b*v_3 - M*c*h + N*V_1*a - N*a*v_3 + N*c*g - V_1*a*h + V_1*b*g + V_2*a*h - V_2*b*g
+        one_over_alpha = 1/(D*K*V_2 - D*K*v_3 - D*N*V_1 + D*N*v_3 + D*V_1*h - D*V_2*h - E*J*V_2 + E*J*v_3 + E*M*V_1 - E*M*v_3 - E*V_1*g + E*V_2*g + F*J*N - F*J*h - F*K*M + F*K*g + F*M*h - F*N*g - J*N*c + J*V_2*b - J*b*v_3 + J*c*h + K*M*c - K*V_2*a + K*a*v_3 - K*c*g - M*V_1*b + M*b*v_3 - M*c*h + N*V_1*a - N*a*v_3 + N*c*g - V_1*a*h + V_1*b*g + V_2*a*h - V_2*b*g)
         # mu =   (-(a - g)*(E*V_2 - E*v_3 - F*N + F*h + N*c - V_2*b + b*v_3 - c*h) + (b - h)*(D*V_2 - D*v_3 - F*M + F*g + M*c - V_2*a + a*v_3 - c*g) - (c - v_3)*(D*N - D*h - E*M + E*g + M*b - N*a + a*h - b*g))/alpha
         # omega = ((a - g)*(E*V_1 - E*v_3 - F*K + F*h + K*c - V_1*b + b*v_3 - c*h) - (b - h)*(D*V_1 - D*v_3 - F*J + F*g + J*c - V_1*a + a*v_3 - c*g) + (c - v_3)*(D*K - D*h - E*J + E*g + J*b - K*a + a*h - b*g))/alpha
 
         # Simplified by https://www.desmos.com/calculator/rqnre9cbwr
-        a_minus_g_over_alpha = (a - g) / alpha
-        b_minus_h_over_alpha = (b - h) / alpha
-        c_minus_v_3_over_alpha = (c - v_3) / alpha
+        # a_minus_g_over_alpha = (a - g) / alpha
+        # b_minus_h_over_alpha = (b - h) / alpha
+        # c_minus_v_3_over_alpha = (c - v_3) / alpha
+
+        a_minus_g_over_alpha = (a - g) * one_over_alpha
+        b_minus_h_over_alpha = (b - h) * one_over_alpha
+        c_minus_v_3_over_alpha = (c - v_3) * one_over_alpha
 
         b_minus_E = b - E
         F_minus_c = F - c
         a_minus_D = a - D
 
-        part_one = a_minus_g_over_alpha * (v_3 * b_minus_E + h * F_minus_c)
-        part_two = b_minus_h_over_alpha * (v_3 * a_minus_D + g * F_minus_c)
-        part_three = c_minus_v_3_over_alpha * (h * a_minus_D - g * b_minus_E)
+        # part_one = a_minus_g_over_alpha * (v_3 * b_minus_E + h * F_minus_c)
+        # part_two = b_minus_h_over_alpha * (v_3 * a_minus_D + g * F_minus_c)
+        # part_three = c_minus_v_3_over_alpha * (h * a_minus_D - g * b_minus_E)
+        #
+        # mu    = - part_one + a_minus_g_over_alpha * (V_2 * b_minus_E + N * F_minus_c) + part_two - b_minus_h_over_alpha * (V_2 * a_minus_D + M * F_minus_c) - part_three - c_minus_v_3_over_alpha * (-N * a_minus_D + M * b_minus_E)
+        # omega =   part_one - a_minus_g_over_alpha * (V_1 * b_minus_E + K * F_minus_c) - part_two + b_minus_h_over_alpha * (V_1 * a_minus_D + J * F_minus_c) + part_three + c_minus_v_3_over_alpha * (-K * a_minus_D + J * b_minus_E)
 
-        mu    = - part_one + a_minus_g_over_alpha * (V_2 * b_minus_E + N * F_minus_c) + part_two - b_minus_h_over_alpha * (V_2 * a_minus_D + M * F_minus_c) - part_three - c_minus_v_3_over_alpha * (-N * a_minus_D + M * b_minus_E)
-        omega =   part_one - a_minus_g_over_alpha * (V_1 * b_minus_E + K * F_minus_c) - part_two + b_minus_h_over_alpha * (V_1 * a_minus_D + J * F_minus_c) + part_three + c_minus_v_3_over_alpha * (-K * a_minus_D + J * b_minus_E)
+        shared = -a_minus_g_over_alpha * (v_3 * b_minus_E + h * F_minus_c) + b_minus_h_over_alpha * (v_3 * a_minus_D + g * F_minus_c) - c_minus_v_3_over_alpha * (h * a_minus_D - g * b_minus_E)
+
+        # mu    =  shared + a_minus_g_over_alpha * (V_2 * b_minus_E + N * F_minus_c) - b_minus_h_over_alpha * (V_2 * a_minus_D + M * F_minus_c) - c_minus_v_3_over_alpha * (-N * a_minus_D + M * b_minus_E)
+        # omega = -shared - a_minus_g_over_alpha * (V_1 * b_minus_E + K * F_minus_c) + b_minus_h_over_alpha * (V_1 * a_minus_D + J * F_minus_c) + c_minus_v_3_over_alpha * (-K * a_minus_D + J * b_minus_E)
+
+      # mu    =  shared + a_minus_g_over_alpha * V_2 * b_minus_E + a_minus_g_over_alpha * N * F_minus_c - b_minus_h_over_alpha * V_2 * a_minus_D - b_minus_h_over_alpha * M * F_minus_c + c_minus_v_3_over_alpha * N * a_minus_D - c_minus_v_3_over_alpha * M * b_minus_E
+      # omega = -shared - a_minus_g_over_alpha * V_1 * b_minus_E - a_minus_g_over_alpha * K * F_minus_c + b_minus_h_over_alpha * V_1 * a_minus_D + b_minus_h_over_alpha * J * F_minus_c - c_minus_v_3_over_alpha * K * a_minus_D + c_minus_v_3_over_alpha * J * b_minus_E
+
+        a_minus_g_over_alpha_times_b_minus_E = a_minus_g_over_alpha * b_minus_E
+        a_minus_g_over_alpha_times_F_minus_c = a_minus_g_over_alpha * F_minus_c
+
+        b_minus_h_over_alpha_times_a_minus_D = b_minus_h_over_alpha * a_minus_D
+        b_minus_h_over_alpha_times_F_minus_c = b_minus_h_over_alpha * F_minus_c
+
+        c_minus_v_3_over_alpha_times_a_minus_D = c_minus_v_3_over_alpha * a_minus_D
+        c_minus_v_3_over_alpha_times_b_minus_E = c_minus_v_3_over_alpha * b_minus_E
+
+        mu    =  shared + a_minus_g_over_alpha_times_b_minus_E * V_2 + a_minus_g_over_alpha_times_F_minus_c * N - b_minus_h_over_alpha_times_a_minus_D * V_2 - b_minus_h_over_alpha_times_F_minus_c * M + c_minus_v_3_over_alpha_times_a_minus_D * N - c_minus_v_3_over_alpha_times_b_minus_E * M
+        omega = -shared - a_minus_g_over_alpha_times_b_minus_E * V_1 - a_minus_g_over_alpha_times_F_minus_c * K + b_minus_h_over_alpha_times_a_minus_D * V_1 + b_minus_h_over_alpha_times_F_minus_c * J - c_minus_v_3_over_alpha_times_a_minus_D * K + c_minus_v_3_over_alpha_times_b_minus_E * J
 
         return mu * camera.width, omega * camera.height
 
