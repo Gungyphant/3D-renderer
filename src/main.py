@@ -211,7 +211,7 @@ class Point(Drawable):
     @cache
     def get_2d_pos(self,
                    camera: Camera
-                   ) -> tuple[int, int]:
+                   ) -> tuple[Number, Number]:
         """Get the 2D coordinates of this Point when projected onto a camera's frame. Note that, as in the pillow
         system, (0, 0) is the top-left corner)
 
@@ -259,7 +259,7 @@ class Point(Drawable):
         mu    = - part_one + a_minus_g_over_alpha * (V_2 * b_minus_E + N * F_minus_c) + part_two - b_minus_h_over_alpha * (V_2 * a_minus_D + M * F_minus_c) - part_three - c_minus_v_3_over_alpha * (-N * a_minus_D + M * b_minus_E)
         omega =   part_one - a_minus_g_over_alpha * (V_1 * b_minus_E + K * F_minus_c) - part_two + b_minus_h_over_alpha * (V_1 * a_minus_D + J * F_minus_c) + part_three + c_minus_v_3_over_alpha * (-K * a_minus_D + J * b_minus_E)
 
-        return int(mu * camera.width), int(omega * camera.height)
+        return mu * camera.width, omega * camera.height
 
     def render(self,
                camera: Camera
@@ -273,6 +273,32 @@ class Point(Drawable):
 
 class Vertex(Drawable):
     """A class for a vertex in 3D space"""
+    first_point: Point
+    second_point: Point
+    colour: PillowColour
+
+    def __init__(self,
+                 first_point: Point,
+                 second_point: Point,
+                 colour: PillowColour
+                 ) -> None:
+        """
+
+        :param first_point: The start of the Vertex
+        :param second_point: The end of the Vertex
+        """
+        self.first_point = first_point
+        self.second_point = second_point
+        self.colour = colour
+        super().__init__()
+
+    def render(self,
+               camera: Camera
+               ) -> None:
+        camera.draw.line(
+            [self.first_point.get_2d_pos(camera), self.second_point.get_2d_pos(camera)],
+            fill=self.colour
+        )
 
 
 class Face(Drawable):
@@ -285,10 +311,15 @@ class Shape(Drawable):
 
 if __name__ == "__main__":
     for _ in range(1000):
-        cam = Camera(PositionVector(0, 0, 0), 70, width=10, height=10)
+        cam = Camera(PositionVector(0, 0, 0), 180, width=100, height=100)
         for y in range(-10, 10 + 1):
-            point = Point(PositionVector(3, y, 0), (0, 0, 0))
-            world = World([point])
-            cam.render(world)
-            cam.frame.show()
-            input("Press enter to continue...")
+            point = Point(PositionVector(2, y, 0), (0, 0, 0))
+            world = World([point, Vertex(
+                Point((3, y, -10), "black"),
+                Point((3, y,  10), "black"),
+                "blue"
+            )])
+            # world = World([point])
+            cam.render(world)#.save(f"../Output/{y}.png")
+            # input("Press enter to continue...")
+        # exit()
