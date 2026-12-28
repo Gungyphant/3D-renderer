@@ -2,10 +2,12 @@ import ctypes
 from abc import ABC, abstractmethod
 from functools import cache, cached_property
 from math import tan
-from typing import Sequence
+from typing import Sequence, overload
 
 import PIL.Image
 import PIL.ImageDraw
+import cv2
+import numpy as np
 
 from src.utils import Number
 from src.vectors import PositionVector, Vector3D as Vector
@@ -329,8 +331,66 @@ class Vertex(Drawable):
         )
 
 
+# noinspection overloads
 class Face(Drawable):
     """A class for a face in 3D space"""
+    points: list[Point]
+    fill_colour: PillowColour
+    edge_colour: PillowColour
+
+    @overload
+    def __init__(self,
+                 points: list[Point],
+                 colour: PillowColour
+                 ) -> None:
+        """
+
+        :param points: The points that form the Face. Points which are adjacent in the provided Sequence share a vertex,
+                       as are the first and last Point
+        :param colour: The colour of the Face
+        """
+
+    @overload
+    def __init__(self,
+                 points: list[Point],
+                 fill_colour: PillowColour,
+                 edge_colour: PillowColour
+                 ) -> None:
+        """
+
+        :param points: The points that form the Face. Points which are adjacent in the provided Sequence share a vertex,
+                       as are the first and last Point
+        :param fill_colour: The colour of the Face's fill
+        :param edge_colour: The colour of the Face's edge
+        """
+
+    def __init__(self,
+                 points: list[Point],
+                 entire_colour_or_fill_colour: PillowColour,
+                 edge_colour: PillowColour | None = None
+                 ) -> None:
+        self.points = points
+        if edge_colour is None:
+            # entire_colour_or_fill_colour is colour
+            self.edge_colour = self.fill_colour = entire_colour_or_fill_colour
+        else:
+            # entire_colour_or_fill_colour is fill_colour
+            self.fill_colour = entire_colour_or_fill_colour
+            self.edge_colour = edge_colour
+        super().__init__()
+
+    @cached_property
+    def vertices(self) -> list[Vertex]:
+        result = []
+        for point, next_point in zip(self.points, self.points[1:]):
+            result.append(Vertex(point, next_point, self.edge_colour))
+        result.append(Vertex(self.points[-1], self.points[0], self.edge_colour))
+        return result
+
+    def render(self,
+               camera: Camera
+               ) -> None:
+        camera.draw.polygon([x.get_2d_pos(camera) for x in self.points], fill=self.fill_colour, outline=self.edge_colour)
 
 
 class Shape(Drawable):
@@ -338,16 +398,19 @@ class Shape(Drawable):
 
 
 if __name__ == "__main__":
-    for _ in range(1000):
-        cam = Camera(PositionVector(0, 0, 0), 180, width=100, height=100)
-        for y in range(-10, 10 + 1):
-            point = Point(PositionVector(2, y, 0), (0, 0, 0))
-            world = World([point, Vertex(
-                Point((3, y, -10), "black"),
-                Point((3, y,  10), "black"),
-                "blue"
-            )])
-            # world = World([point])
-            cam.render(world)#.save(f"../Output/{y}.png")
-            # input("Press enter to continue...")
-        # exit()
+    dimensions = (1000, 1000)
+    fourcc = cv2.VideoWriter_fourcc(*'avc1')
+    video = cv2.VideoWriter("../Output/test.mp4",fourcc, 2, dimensions)
+    cam = Camera(PositionVector(0, 0, 0), 180, *dimensions)
+    for frame, y in enumerate(range(-10, 10 + 1)):
+        centre = PositionVector(3, y, 0)
+        points = [Point(centre + PositionVector(-1, delta_j, delta_k), colour="black") for delta_j, delta_k in [(-1, -1), (-1, 1), (1, 1), (1, -1)]]
+        face1 = Face(points, "grey", "black")
+        points = [Point(centre + PositionVector(+1, delta_j, delta_k), colour="black") for delta_j, delta_k in [(-1, -1), (-1, 1), (1, 1), (1, -1)]]
+        face2 = Face(points, "grey", "black")
+
+        world = World([face1, face2])
+
+        im = cam.render(world)
+        video.write(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR))
+
