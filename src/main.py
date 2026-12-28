@@ -266,8 +266,6 @@ class Point(Drawable):
         # mu    = - part_one + a_minus_g_over_alpha * (V_2 * b_minus_E + N * F_minus_c) + part_two - b_minus_h_over_alpha * (V_2 * a_minus_D + M * F_minus_c) - part_three - c_minus_v_3_over_alpha * (-N * a_minus_D + M * b_minus_E)
         # omega =   part_one - a_minus_g_over_alpha * (V_1 * b_minus_E + K * F_minus_c) - part_two + b_minus_h_over_alpha * (V_1 * a_minus_D + J * F_minus_c) + part_three + c_minus_v_3_over_alpha * (-K * a_minus_D + J * b_minus_E)
 
-        shared = -a_minus_g_over_alpha * (v_3 * b_minus_E + h * F_minus_c) + b_minus_h_over_alpha * (v_3 * a_minus_D + g * F_minus_c) - c_minus_v_3_over_alpha * (h * a_minus_D - g * b_minus_E)
-
         # mu    =  shared + a_minus_g_over_alpha * (V_2 * b_minus_E + N * F_minus_c) - b_minus_h_over_alpha * (V_2 * a_minus_D + M * F_minus_c) - c_minus_v_3_over_alpha * (-N * a_minus_D + M * b_minus_E)
         # omega = -shared - a_minus_g_over_alpha * (V_1 * b_minus_E + K * F_minus_c) + b_minus_h_over_alpha * (V_1 * a_minus_D + J * F_minus_c) + c_minus_v_3_over_alpha * (-K * a_minus_D + J * b_minus_E)
 
@@ -282,6 +280,9 @@ class Point(Drawable):
 
         c_minus_v_3_over_alpha_times_a_minus_D = c_minus_v_3_over_alpha * a_minus_D
         c_minus_v_3_over_alpha_times_b_minus_E = c_minus_v_3_over_alpha * b_minus_E
+
+        # shared = -a_minus_g_over_alpha * (v_3 * b_minus_E + h * F_minus_c) + b_minus_h_over_alpha * (v_3 * a_minus_D + g * F_minus_c) - c_minus_v_3_over_alpha * (h * a_minus_D - g * b_minus_E)
+        shared =        - a_minus_g_over_alpha_times_b_minus_E * v_3 - a_minus_g_over_alpha_times_F_minus_c * h + b_minus_h_over_alpha_times_a_minus_D * v_3 + b_minus_h_over_alpha_times_F_minus_c * g - c_minus_v_3_over_alpha_times_a_minus_D * h + c_minus_v_3_over_alpha_times_b_minus_E * g
 
         mu    =  shared + a_minus_g_over_alpha_times_b_minus_E * V_2 + a_minus_g_over_alpha_times_F_minus_c * N - b_minus_h_over_alpha_times_a_minus_D * V_2 - b_minus_h_over_alpha_times_F_minus_c * M + c_minus_v_3_over_alpha_times_a_minus_D * N - c_minus_v_3_over_alpha_times_b_minus_E * M
         omega = -shared - a_minus_g_over_alpha_times_b_minus_E * V_1 - a_minus_g_over_alpha_times_F_minus_c * K + b_minus_h_over_alpha_times_a_minus_D * V_1 + b_minus_h_over_alpha_times_F_minus_c * J - c_minus_v_3_over_alpha_times_a_minus_D * K + c_minus_v_3_over_alpha_times_b_minus_E * J
