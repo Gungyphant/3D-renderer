@@ -392,11 +392,11 @@ class Face(Drawable):
         super().__init__()
 
     @cached_property
-    def vertices(self) -> list[Vertex]:
-        result = []
+    def vertices(self) -> set[Vertex]:
+        result = set()
         for point, next_point in zip(self.points, self.points[1:]):
-            result.append(Vertex(point, next_point, self.edge_colour))
-        result.append(Vertex(self.points[-1], self.points[0], self.edge_colour))
+            result.add(Vertex(point, next_point, self.edge_colour))
+        result.add(Vertex(self.points[-1], self.points[0], self.edge_colour))
         return result
 
     def render(self,
