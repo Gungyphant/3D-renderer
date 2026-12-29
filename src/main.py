@@ -28,6 +28,14 @@ class Thing(ABC):
         self.thing_id = Thing._next_thing_id
         Thing._next_thing_id += 1
 
+    def __eq__(self,
+               value: object,
+               /) -> bool:
+        return isinstance(value, Thing) and value.thing_id == self.thing_id
+
+    def __hash__(self) -> int:
+        return self.thing_id
+
 
 class Drawable(Thing, ABC):
     """An abstract base class for any Thing that can be drawn onto a camera"""
