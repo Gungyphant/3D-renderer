@@ -338,6 +338,10 @@ class Vertex(Drawable):
             fill=self.colour
         )
 
+    @cached_property
+    def points(self) -> set[Point]:
+        return {self.first_point, self.second_point}
+
 
 # noinspection overloads
 class Face(Drawable):
