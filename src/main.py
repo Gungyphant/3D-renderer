@@ -407,6 +407,31 @@ class Face(Drawable):
 
 class Shape(Drawable):
     """A class for a shape in 3D space"""
+    faces: list[Face]
+
+    def __init__(self,
+                 faces: list[Face]
+                 ) -> None:
+        """
+
+        :param faces: The faces that make up the Shape
+        """
+        self.faces = faces
+        super().__init__()
+
+    @cached_property
+    def vertices(self) -> set[Vertex]:
+        return {*face.vertices for face in self.faces}
+
+    @cached_property
+    def points(self) -> set[Point]:
+        return {*face.points for face in self.faces}
+
+    def render(self,
+               camera: Camera
+               ) -> None:
+        for face in self.faces:
+            face.render(camera)
 
 
 if __name__ == "__main__":
@@ -420,9 +445,11 @@ if __name__ == "__main__":
         face1 = Face(points, "grey", "black")
         points = [Point(centre + PositionVector(+1, delta_j, delta_k), colour="black") for delta_j, delta_k in [(-1, -1), (-1, 1), (1, 1), (1, -1)]]
         face2 = Face(points, "grey", "black")
+        shape = Shape([face1, face2])
 
-        world = World([face1, face2])
+        world = World([shape])
 
         im = cam.render(world)
+        im.save(f"../Output/Frame {frame:>02}.png")
         video.write(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR))
 
